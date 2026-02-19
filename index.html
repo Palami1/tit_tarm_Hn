@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in System | Intern</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        body { font-family: 'Noto Sans Lao', sans-serif; background-color: #121212; color: white; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 500px; background: #1e1e1e; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #00ff75; margin-bottom: 5px; }
+        .user-info { background: #2a2a2a; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid #00ff75; }
+        .user-info p { margin: 5px 0; font-size: 0.9rem; color: #bbb; }
+        .user-info b { color: white; }
+
+        /* ສ່ວນຂອງປຸ່ມ Action */
+        .grid-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .btn { padding: 15px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; font-family: inherit; transition: 0.3s; font-size: 1rem; }
+        .btn-in { background-color: #00ff75; color: #000; }
+        .btn-out { background-color: #ff4b2b; color: white; }
+        .btn-in:hover, .btn-out:hover { opacity: 0.8; transform: translateY(-2px); }
+
+        /* ສ່ວນສົ່ງວຽກ */
+        .work-section { background: #2a2a2a; padding: 15px; border-radius: 12px; }
+        label { display: block; margin-bottom: 10px; font-weight: bold; color: #00ff75; }
+        textarea { width: 100%; height: 100px; background: #333; color: white; border: 1px solid #444; border-radius: 10px; padding: 10px; box-sizing: border-box; font-family: inherit; resize: none; }
+        .btn-send { width: 100%; margin-top: 10px; background: linear-gradient(135deg, #3700ff, #00ff75); color: white; }
+        
+        .logout-link { text-align: center; margin-top: 20px; }
+        .logout-link a { color: #ff4b2b; text-decoration: none; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ລະບົບລາຍງານຕົວເດັກຝຶກງານ</h2>
+    <p style="text-align:center; color:#888; margin-bottom:20px;">ກະລຸນາເລືອກລາຍການທີ່ຕ້ອງການ</p>
+
+    <div class="user-info">
+        <p>ຊື່ນັກສຶກສາ: <b id="displayName">ກຳລັງໂຫຼດ...</b></p>
+        <p>ພະແນກ: <b id="displayDept">-</b></p>
+        <p>ສະຖາບັນ: <b id="displayInst">-</b></p>
+    </div>
+
+    <div class="grid-buttons">
+        <button class="btn btn-in" onclick="saveRecord('Check-in')">📍 ເຂົ້າວຽກ</button>
+        <button class="btn btn-out" onclick="saveRecord('Check-out')">🚪 ອອກວຽກ</button>
+    </div>
+
+    <div class="work-section">
+        <label>📝 ລາຍງານວຽກປະຈຳວັນ</label>
+        <textarea id="workDetail" placeholder="ມື້ນີ້ເຈົ້າໄດ້ເຮັດວຽກຫຍັງແນ່? (ພິມໃສ່ນີ້)"></textarea>
+        <button class="btn btn-send" onclick="saveRecord('Report')">ສົ່ງລາຍງານວຽກ</button>
+    </div>
+
+    <div class="logout-link">
+        <a href="#" onclick="logout()">ອອກຈາກລະບົບ</a>
+    </div>
+</div>
+
+<script>
+    // 1. Firebase Config (ໃຊ້ໂຕເກົ່າຂອງເຈົ້າ)
+    const firebaseConfig = {
+        apiKey: "AIzaSyDxdch75ZOdGT1-Rs2xiBjVBAGAkOm1iYI",
+        authDomain: "intern-tracking-system.firebaseapp.com",
+        projectId: "intern-tracking-system",
+        storageBucket: "intern-tracking-system.firebasestorage.app",
+        messagingSenderId: "555537869488",
+        appId: "1:555537869488:web:077dc11ee4c3da2271a975"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 2. ດຶງຂໍ້ມູນຈາກ LocalStorage ມາໂຊ
+    const sName = localStorage.getItem("studentName");
+    const sDept = localStorage.getItem("userDept"); // ຢ່າລືມຕັ້ງຄ່າໃນໜ້າ Login ໃຫ້ເກັບ userDept ນຳ
+    const sInst = localStorage.getItem("userInst"); // ຢ່າລືມຕັ້ງຄ່າໃນໜ້າ Login ໃຫ້ເກັບ userInst ນຳ
+
+    if (!sName) {
+        window.location.href = "login.html";
+    } else {
+        document.getElementById('displayName').innerText = sName;
+        document.getElementById('displayDept').innerText = sDept || "ບໍ່ລະບຸພະແນກ";
+        document.getElementById('displayInst').innerText = sInst || "ບໍ່ລະບຸສະຖາບັນ";
+    }
+
+    // 3. Function ບັນທຶກຂໍ້ມູນ
+    async function saveRecord(type) {
+        const detail = document.getElementById('workDetail').value;
+
+        // ຖ້າເປັນການສົ່ງລາຍງານ ແຕ່ບໍ່ໄດ້ພິມຫຍັງ ໃຫ້ເຕືອນ
+        if (type === 'Report' && !detail) {
+            alert("ກະລຸນາພິມລາຍລະອຽດວຽກກ່ອນ!");
+            return;
+        }
+
+        try {
+            await db.collection("intern_reports").add({
+                name: sName,
+                department: sDept || "General",
+                institution: sInst || "Unknown",
+                type: type, // ເກັບວ່າແມ່ນ Check-in, Out ຫຼື Report
+                details: type === 'Report' ? detail : "",
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            alert(type + " ສຳເລັດແລ້ວ!");
+            if (type === 'Report') document.getElementById('workDetail').value = ""; // ລຶບຂໍ້ຄວາມຫຼັງສົ່ງ
+
+        } catch (error) {
+            alert("ເກີດຂໍ້ຜິດພາດ: " + error.message);
+        }
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+</script>
+
+</body>
+</html>

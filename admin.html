@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Professional Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #00ff75;
+            --secondary: #3700ff;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --info: #3b82f6;
+        }
+
+        body { 
+            font-family: 'Noto Sans Lao', sans-serif; 
+            background-color: #f1f5f9; 
+            margin: 0; 
+            padding: 0; 
+            color: var(--dark);
+        }
+
+        /* Sidebar/Header Navigation */
+        nav {
+            background: var(--dark);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .container { 
+            max-width: 1300px; 
+            margin: 30px auto; 
+            padding: 0 20px;
+        }
+
+        /* Dashboard Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .header-title i { color: var(--primary); font-size: 1.5rem; }
+
+        /* Filter Section */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #64748b;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+            background: #f8fafc;
+        }
+
+        select:focus { border-color: var(--secondary); }
+
+        /* Custom Table */
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; }
+        
+        th { 
+            background: #f8fafc; 
+            padding: 15px; 
+            text-align: left; 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            color: #64748b;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+
+        tr:hover { background-color: #f8fafc; }
+
+        /* Status Badges */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bg-in { background: #dcfce7; color: #166534; }
+        .bg-out { background: #fee2e2; color: #991b1b; }
+        .bg-report { background: #dbeafe; color: #1e40af; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-refresh { background: var(--dark); color: white; }
+        .btn-refresh:hover { opacity: 0.9; }
+
+        .btn-logout { background: var(--danger); color: white; }
+        .btn-logout:hover { transform: translateY(-2px); }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        tbody tr { animation: fadeIn 0.4s ease forwards; }
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <div style="display:flex; align-items:center; gap:10px;">
+        <i class="fas fa-user-shield" style="font-size: 1.5rem; color: var(--primary);"></i>
+        <span style="font-weight:700; font-size: 1.2rem;">ADMIN PANEL</span>
+    </div>
+    <button class="btn btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> ອອກຈາກລະບົບ
+    </button>
+</nav>
+
+<div class="container">
+    <div class="header-title">
+        <i class="fas fa-chart-line"></i>
+        <h2>ຕິດຕາມການລາຍງານຂອງນັກສຶກສາ</h2>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label><i class="fas fa-filter"></i> ພະແນກ</label>
+            <select id="filterDept" onchange="fetchData()">
+                <option value="ALL">ທັງໝົດທຸກພະແນກ</option>
+                <option value="ພະແນກ IT">💻 ພະແນກ IT</option>
+                <option value="ພະແນກ ບັນຊີ">📊 ພະແນກ ບັນຊີ</option>
+                <option value="ພະແນກ ການຕະຫຼາດ">📢 ພະແນກ ການຕະຫຼາດ</option>
+                <option value="ພະແນກ ບຸກຄະລາກອນ">👥 ພະແນກ ບຸກຄະລາກອນ</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label><i class="fas fa-tags"></i> ປະເພດການລາຍງານ</label>
+            <select id="filterType" onchange="fetchData()">
+                <option value="ALL">ທັງໝົດ</option>
+                <option value="Check-in">📍 ເຂົ້າວຽກ (Check-in)</option>
+                <option value="Check-out">🚪 ອອກວຽກ (Check-out)</option>
+                <option value="Report">📝 ລາຍງານວຽກ (Report)</option>
+            </select>
+        </div>
+        <div class="filter-group" style="justify-content: flex-end;">
+            <button class="btn btn-refresh" onclick="fetchData()">
+                <i class="fas fa-sync-alt"></i> ໂຫຼດຂໍ້ມູນຄືນໃໝ່
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th><i class="far fa-clock"></i> ວັນທີ-ເວລາ</th>
+                        <th><i class="far fa-user"></i> ນັກສຶກສາ</th>
+                        <th><i class="fas fa-building"></i> ພະແນກ</th>
+                        <th><i class="fas fa-graduation-cap"></i> ສະຖາບັນ</th>
+                        <th><i class="fas fa-info-circle"></i> ສະຖານະ</th>
+                        <th><i class="far fa-file-alt"></i> ລາຍລະອຽດວຽກ</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Firebase Configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyDxdch75ZOdGT1-Rs2xiBjVBAGAkOm1iYI",
+        authDomain: "intern-tracking-system.firebaseapp.com",
+        projectId: "intern-tracking-system",
+        storageBucket: "intern-tracking-system.firebasestorage.app",
+        messagingSenderId: "555537869488",
+        appId: "1:555537869488:web:077dc11ee4c3da2271a975"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Protection
+    if (localStorage.getItem("userRole") !== "admin") {
+        window.location.href = "login.html";
+    }
+
+    function fetchData() {
+        const deptFilter = document.getElementById('filterDept').value;
+        const typeFilter = document.getElementById('filterType').value;
+        const tableBody = document.getElementById('adminTableBody');
+        
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 40px; color: #94a3b8;">
+            <i class="fas fa-spinner fa-spin"></i> ກຳລັງປະມວນຜົນຂໍ້ມູນ...</td></tr>`;
+
+        let query = db.collection("intern_reports").orderBy("timestamp", "desc");
+
+        if (deptFilter !== "ALL") query = query.where("department", "==", deptFilter);
+        if (typeFilter !== "ALL") query = query.where("type", "==", typeFilter);
+
+        query.onSnapshot((snapshot) => {
+            tableBody.innerHTML = "";
+            if (snapshot.empty) {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 40px; color: #94a3b8;">
+                    <i class="fas fa-folder-open"></i> ບໍ່ພົບຂໍ້ມູນທີ່ທ່ານຄົ້ນຫາ</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const dateStr = data.timestamp ? data.timestamp.toDate().toLocaleString('lo-LA', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                }) : "-";
+                
+                let badgeClass = "bg-report";
+                let icon = '<i class="fas fa-file-signature"></i>';
+                
+                if(data.type === "Check-in") {
+                    badgeClass = "bg-in";
+                    icon = '<i class="fas fa-map-marker-alt"></i>';
+                } else if(data.type === "Check-out") {
+                    badgeClass = "bg-out";
+                    icon = '<i class="fas fa-door-open"></i>';
+                }
+
+                tableBody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: 500;">${dateStr}</td>
+                        <td style="color: var(--secondary); font-weight: 700;">${data.name}</td>
+                        <td><span style="color: #64748b;">${data.department || "-"}</span></td>
+                        <td>${data.institution || "-"}</td>
+                        <td><span class="badge ${badgeClass}">${icon} ${data.type}</span></td>
+                        <td style="color: #475569; max-width: 300px;">${data.details || "—"}</td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+
+    fetchData();
+</script>
+
+</body>
+</html>

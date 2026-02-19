@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="lo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Intern System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .reg-card {
+            background: #171717;
+            padding: 30px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 450px;
+            border: 2px solid #333;
+        }
+
+        h2 {
+            text-align: center;
+            color: #00ff75;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: #252525;
+            color: white;
+            font-family: inherit;
+            box-sizing: border-box;
+            box-shadow: inset 2px 2px 5px #000;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(163deg, #00ff75 0%, #3700ff 100%);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: #00ff75;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="reg-card">
+        <h2>📝 ລົງທະບຽນນັກສຶກສາ</h2>
+
+        <div class="input-group">
+            <label>ຊື່ ແລະ ນາມສະກຸນ</label>
+            <input type="text" id="regFullName" placeholder="ຕົວຢ່າງ: ທ້າວ ສົມພອນ ດີດີ">
+        </div>
+
+        <div class="input-group">
+            <label>ພະແນກທີ່ລົງຝຶກງານ</label>
+            <select id="regDept">
+                <option value="">-- ເລືອກພະແນກ --</option>
+                <option value="ພະແນກ IT">ພະແນກ IT</option>
+                <option value="ພະແນກ ບັນຊີ">ພະແນກ ບັນຊີ</option>
+                <option value="ພະແນກ ການຕະຫຼາດ">ພະແນກ ການຕະຫຼາດ</option>
+                <option value="ພະແນກ ບຸກຄະລາກອນ">ພະແນກ ບຸກຄະລາກອນ</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>ມາຈາກສະຖາບັນ / ມະຫາວິທະຍາໄລ</label>
+            <input type="text" id="regInst" placeholder="ຕົວຢ່າງ: ມະຫາວິທະຍາໄລແຫ່ງຊາດ">
+        </div>
+
+        <hr style="border: 0.5px solid #333; margin: 20px 0;">
+
+        <div class="input-group">
+            <label>ຊື່ເຂົ້າລະບົບ (Username)</label>
+            <input type="text" id="regUser" placeholder="ໃຊ້ສຳລັບ Login">
+        </div>
+
+        <div class="input-group">
+            <label>ລະຫັດຜ່ານ (Password)</label>
+            <input type="password" id="regPass" placeholder="ກຳນົດລະຫັດຜ່ານ">
+        </div>
+
+        <button onclick="registerUser()">ຢືນຢັນການລົງທະບຽນ</button>
+
+        <div class="footer">
+            ມີບັນຊີແລ້ວບໍ? <a href="login.html">ໄປໜ້າ Login</a>
+        </div>
+    </div>
+
+    <script>
+        // Config ຈາກ Firebase ຂອງທ່ານ
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxdch75ZOdGT1-Rs2xiBjVBAGAkOm1iYI",
+            authDomain: "intern-tracking-system.firebaseapp.com",
+            projectId: "intern-tracking-system",
+            storageBucket: "intern-tracking-system.firebasestorage.app",
+            messagingSenderId: "555537869488",
+            appId: "1:555537869488:web:077dc11ee4c3da2271a975"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        async function registerUser() {
+            const fullName = document.getElementById('regFullName').value;
+            const dept = document.getElementById('regDept').value;
+            const inst = document.getElementById('regInst').value;
+            const user = document.getElementById('regUser').value;
+            const pass = document.getElementById('regPass').value;
+
+            // ກວດສອບຂໍ້ມູນຫວ່າງ
+            if (!fullName || !dept || !inst || !user || !pass) {
+                alert("ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບທຸກຊ່ອງ!");
+                return;
+            }
+
+            try {
+                // 1. ກວດສອບ Username ຊ້ຳ
+                const check = await db.collection("students").where("username", "==", user).get();
+                if (!check.empty) {
+                    alert("Username ນີ້ມີຄົນໃຊ້ແລ້ວ!");
+                    return;
+                }
+
+                // 2. ບັນທຶກລົງ Firestore
+                await db.collection("students").add({
+                    full_name: fullName,
+                    department: dept,
+                    institution: inst,
+                    username: user,
+                    password: pass,
+                    role: "student" // ກຳນົດໃຫ້ເປັນນັກສຶກສາອັດຕະໂນມັດ
+                });
+
+                alert("ລົງທະບຽນສຳເລັດແລ້ວ! ລະບົບຈະພາໄປໜ້າ Login");
+                window.location.href = "login.html";
+
+            } catch (error) {
+                alert("ເກີດຂໍ້ຜິດພາດ: " + error.message);
+            }
+        }
+    </script>
+
+</body>
+
+</html>

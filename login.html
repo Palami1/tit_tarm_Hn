@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="lo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Intern Tracking System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* CSS ຄືເກົ່າຂອງເຈົ້າ ແຕ່ມີການປັບແຕ່ງເລັກນ້ອຍ */
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Noto Sans Lao', 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background-image: linear-gradient(163deg, #00ff75 0%, #3700ff 100%);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            padding: 5px;
+        }
+
+        .card:hover {
+            box-shadow: 0px 0px 35px 5px rgba(0, 255, 117, 0.3);
+        }
+
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 40px;
+            background-color: #171717;
+            border-radius: 20px;
+        }
+
+        #heading {
+            text-align: center;
+            margin: 10px 0 20px 0;
+            color: #ffffff;
+            font-size: 2em;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* ຊ່ອງ Input ທີ່ປ່ຽນໃໝ່ */
+        .field {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 15px;
+            padding: 12px 20px;
+            background-color: #171717;
+            box-shadow: inset 5px 5px 10px #0e0e0e, inset -2px -2px 10px #202020;
+            margin-bottom: 5px;
+        }
+
+        .input-icon {
+            height: 1.2em;
+            width: 1.2em;
+            fill: #00ff75;
+        }
+
+        .input-field {
+            background: none;
+            border: none;
+            outline: none;
+            width: 100%;
+            color: #ffffff;
+            font-size: 1.1em;
+        }
+
+        .btn-confirm {
+            background-image: linear-gradient(163deg, #00ff75 0%, #3700ff 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+
+        .btn-confirm:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .footer-text {
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="form">
+            <p id="heading">Intern Login</p>
+
+            <div class="field">
+                <svg viewBox="0 0 16 16" fill="currentColor" class="input-icon" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z" />
+                </svg>
+                <input type="text" id="userInput" class="input-field" placeholder="Username" autocomplete="off" />
+            </div>
+
+            <div class="field">
+                <svg viewBox="0 0 16 16" fill="currentColor" class="input-icon" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z">
+                    </path>
+                </svg>
+                <input type="password" id="passInput" class="input-field" placeholder="Password" />
+            </div>
+
+            <button class="btn-confirm" onclick="handleLogin()">🚀 ເຂົ້າສູ່ລະບົບ</button>
+            <button class="btn-confirm" onclick="location.href='register.html'"
+                style="background-image: linear-gradient(163deg, #3700ff 0%, #00ff75 100%); margin-top: 5px;">
+                📝 ລົງທະບຽນໃໝ່
+            </button>
+
+            <p class="footer-text">© 2026 Intern Tracking System</p>
+        </div>
+    </div>
+
+    <script>
+        // Config ຈາກ Firebase ຂອງທ່ານ
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxdch75ZOdGT1-Rs2xiBjVBAGAkOm1iYI",
+            authDomain: "intern-tracking-system.firebaseapp.com",
+            projectId: "intern-tracking-system",
+            storageBucket: "intern-tracking-system.firebasestorage.app",
+            messagingSenderId: "555537869488",
+            appId: "1:555537869488:web:077dc11ee4c3da2271a975"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        async function handleLogin() {
+            const user = document.getElementById('userInput').value;
+            const pass = document.getElementById('passInput').value;
+
+            if (!user || !pass) {
+                alert("ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບ!");
+                return;
+            }
+
+            try {
+                // ກວດສອບຂໍ້ມູນຈາກ Collection "students" ທີ່ເຈົ້າຫາກໍ່ສ້າງ
+                const snapshot = await db.collection("students")
+                    .where("username", "==", user)
+                    .where("password", "==", pass)
+                    .get();
+
+                if (!snapshot.empty) {
+                    const userData = snapshot.docs[0].data();
+
+                    // ເກັບຊື່ນັກສຶກສາ ແລະ ບົດບາດໄວ້ໃນເຄື່ອງ (Local Storage)
+                    localStorage.setItem("studentName", userData.full_name);
+                    localStorage.setItem("userRole", userData.role);
+                    // ໃສ່ໃນ login.html ຕອນ Login ສຳເລັດ
+                    localStorage.setItem("userDept", userData.department); // ເກັບພະແນກ
+                    localStorage.setItem("userInst", userData.institution); // ເກັບສະຖາບັນ
+
+                    // ຖ້າເປັນ admin ໄປໜ້າ admin, ຖ້ານັກສຶກສາໄປໜ້າ index
+                    if (userData.role === "admin") {
+                        window.location.href = "admin.html";
+                    } else {
+                        window.location.href = "index.html";
+                    }
+                } else {
+                    alert("Username ຫຼື Password ບໍ່ຖືກຕ້ອງ!");
+                }
+            } catch (error) {
+                console.error("Error: ", error);
+                alert("ເກີດຂໍ້ຜິດພາດໃນການເຊື່ອມຕໍ່!");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
